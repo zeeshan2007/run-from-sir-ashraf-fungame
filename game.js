@@ -193,15 +193,15 @@
       const aspect = w / Math.max(1, h);
 
       this.camera.aspect = aspect;
-      // Pull camera slightly back/wider on narrow portrait phones so all 3 lanes stay crisp!
+      // Bring mobile camera slightly closer so player is larger while keeping all 3 lanes clear
       if (aspect < 0.75) {
-        this.baseFov = 68;
-        this.baseCamZ = 12.2;
-        this.baseCamY = 5.6;
+        this.baseFov = 64;
+        this.baseCamZ = 10.8;
+        this.baseCamY = 5.15;
       } else if (aspect < 1.1) {
-        this.baseFov = 63;
-        this.baseCamZ = 11.2;
-        this.baseCamY = 5.3;
+        this.baseFov = 60;
+        this.baseCamZ = 10.3;
+        this.baseCamY = 5.0;
       } else {
         this.baseFov = 58;
         this.baseCamZ = 10.6;

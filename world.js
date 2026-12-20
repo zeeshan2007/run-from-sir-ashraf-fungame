@@ -535,16 +535,31 @@
       slots.bench.rotation.y = benchSide === 1 ? Math.PI : 0;
 
       if (slots.uniLandmark) {
-        const showUni = (this._uniCycleIdx % 2 === 0);
+        // Show university signboards naturally every 4-6 segments (~96-144m apart)
+        if (this._uniCooldown === undefined) this._uniCooldown = 1;
+        this._uniCooldown--;
+        const showUni = this._uniCooldown <= 0;
         slots.uniLandmark.visible = showUni;
         if (showUni) {
-          const uniIdx = Math.floor(this._uniCycleIdx / 2) % this.mUniSigns.length;
+          this._uniCooldown = 4 + Math.floor(Math.random() * 3);
+          // Weighted distribution: NUML 60%, NUST 15%, COMSATS 10%, FAST 10%, QAU 5%
+          let uniIdx = 0;
+          for (let tries = 0; tries < 4; tries++) {
+            const r = Math.random();
+            if (r < 0.60) uniIdx = 0;       // NUML
+            else if (r < 0.75) uniIdx = 1;  // NUST
+            else if (r < 0.85) uniIdx = 2;  // COMSATS
+            else if (r < 0.95) uniIdx = 4;  // FAST
+            else uniIdx = 3;                // QAU
+            if (uniIdx !== this._lastUniIdx) break;
+          }
+          this._lastUniIdx = uniIdx;
           slots.uniLandmark.userData.faceFront.material = this.mUniSigns[uniIdx];
-          const uniSide = uniIdx % 2 === 0 ? -1 : 1;
+          const uniSide = (this._uniCycleIdx % 2 === 0) ? -1 : 1;
           slots.uniLandmark.position.set(uniSide * (halfRoad + 4.8), 0.24, 0);
           slots.uniLandmark.rotation.y = uniSide === -1 ? 0.28 : -0.28;
+          this._uniCycleIdx++;
         }
-        this._uniCycleIdx++;
       }
     }
 
