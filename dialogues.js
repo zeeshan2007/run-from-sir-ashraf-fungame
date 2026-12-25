@@ -24,7 +24,7 @@
   RFSA.CHARACTER_DIALOGUES = {
     urwa_bhati: {
       id: 'urwa_bhati',
-      name: 'Urwa Bhati',
+      name: 'Urwa',
       portrait: 'assets/characters/urwa_bhati_face.png',
       dialogue: 'Jhoot or Safaid Jhoot mai kia farq hai ?',
       tone: 'angry',

@@ -33,7 +33,7 @@
     },
     {
       id: 'urwa_bhati',
-      name: 'Urwa Bhati',
+      name: 'Urwa',
       role: 'Student',
       playable: true,
       accent: '#a855f7',
@@ -609,42 +609,147 @@
     backHair.rotation.y = Math.PI * 0.5;
     headGroup.add(backHair);
 
-    // CURVED facial arc surface (wraps naturally around front of head — NOT a flat box/plane!)
-    if (texPair.face) {
-      const mFace = track(
-        new THREE.MeshBasicMaterial({
-          map: texPair.face,
-          transparent: true,
-          alphaTest: 0.12,
-          side: THREE.FrontSide
-        })
-      );
-      const faceArcGeo = track(
-        new THREE.CylinderGeometry(0.208, 0.194, 0.48, 22, 1, true, -Math.PI * 0.34, Math.PI * 0.68)
-      );
-      const faceArc = new THREE.Mesh(faceArcGeo, mFace);
-      faceArc.position.set(0, 0.235, 0.014);
-      faceArc.scale.set(1.06, 1.0, 1.06);
-      headGroup.add(faceArc);
+    // Sculpted 3D cartoon facial features (100% 3D geometry & lighting, zero pasted photos)
+    const mEyeWhite = mat(0xfafafa, 0.25);
+    const mIris = mat(0x2b1b12, 0.2);
+    const mPupil = mat(0x0b0c0e, 0.15);
+    const mBrow = mat(characterId === 'sir_ashraf' ? 0x1f1d1c : hairColor, 0.85);
+    const mLip = mat(characterId === 'areena_don' ? 0xc06b63 : 0xb87568, 0.55);
+
+    // Eyes (both sides)
+    const eyeWhiteGeo = track(new THREE.SphereGeometry(0.032, 12, 10));
+    const irisGeo = track(new THREE.SphereGeometry(0.02, 10, 8));
+    const pupilGeo = track(new THREE.SphereGeometry(0.011, 8, 8));
+    const browGeo = track(new THREE.BoxGeometry(0.068, 0.018, 0.022));
+
+    for (let side = -1; side <= 1; side += 2) {
+      const ex = side * 0.068;
+      const ey = 0.255;
+      const ez = 0.172;
+
+      const ew = new THREE.Mesh(eyeWhiteGeo, mEyeWhite);
+      ew.position.set(ex, ey, ez);
+      ew.scale.set(1.05, 0.88, 0.55);
+      headGroup.add(ew);
+
+      const ir = new THREE.Mesh(irisGeo, mIris);
+      ir.position.set(ex, ey, ez + 0.012);
+      ir.scale.set(1, 1, 0.5);
+      headGroup.add(ir);
+
+      const pu = new THREE.Mesh(pupilGeo, mPupil);
+      pu.position.set(ex, ey, ez + 0.018);
+      pu.scale.set(1, 1, 0.5);
+      headGroup.add(pu);
+
+      // Eyebrow
+      const brow = new THREE.Mesh(browGeo, mBrow);
+      brow.position.set(ex, ey + 0.046, ez + 0.008);
+      if (characterId === 'sir_ashraf' || characterId === 'zeeshan') {
+        brow.rotation.z = side * -0.14; // Stern / sharp brow
+        brow.scale.set(1.12, 1.25, 1.0);
+      } else {
+        brow.rotation.z = side * 0.06;
+      }
+      headGroup.add(brow);
     }
 
-    // CURVED back-hair/hijab arc surface wrapping behind the head
-    if (texPair.back) {
-      const mBack = track(
-        new THREE.MeshBasicMaterial({
-          map: texPair.back,
-          transparent: true,
-          alphaTest: 0.12,
-          side: THREE.FrontSide
-        })
+    if (characterId === 'urwa_bhati') {
+      // Upper face skin band visible above niqab
+      const faceBand = new THREE.Mesh(
+        track(new THREE.SphereGeometry(0.194, 16, 12, -Math.PI * 0.35, Math.PI * 0.7, Math.PI * 0.28, Math.PI * 0.26)),
+        mat(s.skin, 0.62)
       );
-      const backArcGeo = track(
-        new THREE.CylinderGeometry(0.214, 0.198, 0.48, 20, 1, true, Math.PI * 0.64, Math.PI * 0.72)
+      faceBand.position.set(0, 0.23, 0.015);
+      headGroup.add(faceBand);
+
+      // 3D Black Niqab covering nose/mouth cleanly
+      const niqab = new THREE.Mesh(
+        track(new THREE.CylinderGeometry(0.192, 0.165, 0.22, 18, 1, false, -Math.PI * 0.48, Math.PI * 0.96)),
+        mat(s.hijab, 0.88)
       );
-      const backArc = new THREE.Mesh(backArcGeo, mBack);
-      backArc.position.set(0, 0.235, -0.01);
-      backArc.scale.set(1.04, 1.0, 1.04);
-      headGroup.add(backArc);
+      niqab.position.set(0, 0.125, 0.024);
+      niqab.rotation.y = Math.PI * 0.5;
+      headGroup.add(niqab);
+    } else {
+      // 3D Ears
+      const earGeo = track(new THREE.SphereGeometry(0.036, 10, 8));
+      for (let side = -1; side <= 1; side += 2) {
+        const ear = new THREE.Mesh(earGeo, mSkin);
+        ear.position.set(side * 0.192, 0.235, -0.005);
+        ear.scale.set(0.45, 0.95, 0.65);
+        headGroup.add(ear);
+      }
+
+      // 3D Nose
+      const nose = new THREE.Mesh(
+        track(new THREE.ConeGeometry(0.022, 0.055, 8)),
+        mSkin
+      );
+      nose.position.set(0, 0.215, 0.198);
+      nose.rotation.x = Math.PI * 0.42;
+      headGroup.add(nose);
+
+      // 3D Mouth / Smile
+      const mouth = new THREE.Mesh(
+        track(new THREE.TorusGeometry(0.032, 0.008, 6, 12, Math.PI)),
+        mLip
+      );
+      mouth.position.set(0, 0.155, 0.178);
+      mouth.rotation.z = Math.PI;
+      if (characterId === 'sir_ashraf') {
+        mouth.rotation.z = 0; // Stern frown
+        mouth.position.y = 0.142;
+      }
+      headGroup.add(mouth);
+    }
+
+    // Character-specific 3D hair & facial details
+    if (characterId === 'sir_ashraf') {
+      // 3D Wire-rimmed glasses
+      const mFrame = mat(0x27272a, 0.3, 0.7);
+      const lensGeo = track(new THREE.TorusGeometry(0.044, 0.006, 8, 16));
+      for (let side = -1; side <= 1; side += 2) {
+        const frame = new THREE.Mesh(lensGeo, mFrame);
+        frame.position.set(side * 0.068, 0.255, 0.194);
+        headGroup.add(frame);
+      }
+      const bridge = new THREE.Mesh(track(new THREE.BoxGeometry(0.046, 0.007, 0.008)), mFrame);
+      bridge.position.set(0, 0.26, 0.196);
+      headGroup.add(bridge);
+
+      // 3D Moustache & salt-and-pepper goatee
+      const mMustache = mat(0x2a2624, 0.88);
+      const mustache = new THREE.Mesh(track(new THREE.BoxGeometry(0.095, 0.022, 0.025)), mMustache);
+      mustache.position.set(0, 0.175, 0.188);
+      const goatee = new THREE.Mesh(track(new THREE.SphereGeometry(0.034, 10, 8)), mat(0x52525b, 0.9));
+      goatee.position.set(0, 0.108, 0.162);
+      goatee.scale.set(1.1, 0.85, 0.55);
+      headGroup.add(mustache, goatee);
+    } else if (characterId === 'ammar_casper' || characterId === 'zeeshan') {
+      // Styled swept top hair volume
+      const quiff = new THREE.Mesh(track(new THREE.SphereGeometry(0.145, 14, 10)), mHair);
+      quiff.position.set(0, 0.425, 0.035);
+      quiff.scale.set(1.15, 0.58, 1.08);
+      quiff.rotation.x = -0.18;
+      headGroup.add(quiff);
+
+      // Light neat moustache
+      const stache = new THREE.Mesh(
+        track(new THREE.BoxGeometry(0.072, 0.012, 0.016)),
+        mat(0x261f1b, 0.88)
+      );
+      stache.position.set(0, 0.174, 0.186);
+      headGroup.add(stache);
+    } else if (characterId === 'areena_don') {
+      // Soft side-swept hair framing cheeks
+      const sideHairGeo = track(new THREE.CylinderGeometry(0.042, 0.032, 0.34, 10));
+      for (let side = -1; side <= 1; side += 2) {
+        const strand = new THREE.Mesh(sideHairGeo, mHair);
+        strand.position.set(side * 0.178, 0.19, 0.055);
+        strand.rotation.z = side * -0.12;
+        headGroup.add(strand);
+      }
     }
 
     /* ==================== JOINTED ARMS (SHOULDER -> ELBOW -> HAND) ==================== */

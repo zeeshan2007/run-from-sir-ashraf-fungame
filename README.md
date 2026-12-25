@@ -5,7 +5,7 @@
 A fast-paced, browser-based 3D endless runner built with HTML5, CSS3, Vanilla JavaScript, and Three.js (WebGL). Escape from Sir Ashraf across a Pakistani university campus, dodge educational obstacles, collect floating assignment pages, and unlock power-ups!
 
 ## Main Features
-- **5 Authentic Characters:** Sir Ashraf (permanent chasing teacher) and 4 playable students (**Areena Don**, **Urwa Bhati**, **Ammar Casper**, **Zeeshan**) — all unlocked from the start.
+- **5 Authentic Characters:** Sir Ashraf (permanent chasing teacher) and 4 playable students (**Areena Don**, **Urwa**, **Ammar Casper**, **Zeeshan**) — all unlocked from the start.
 - **Interactive 3D Character Selection:** Full-body 3D previews with drag-to-rotate and idle animations.
 - **Randomized Classroom Intro:** 5 different classroom escape scenarios with Sir Ashraf's dialogues and student reactions, plus Skip Intro support.
 - **Pakistani University Landmarks:** Campus buildings and signboards along the road including **NUML** (National University of Modern Languages), **NUST**, **COMSATS**, **Quaid-i-Azam University**, and **FAST National University**.
