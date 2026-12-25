@@ -20,7 +20,8 @@
         barrier: [],
         low: [],
         overhead: [],
-        stationary: []
+        stationary: [],
+        bus: []
       };
       this.active = [];
       this.spawnDistanceAcc = 0;
@@ -480,7 +481,82 @@
       };
     }
 
+    _createBusMesh() {
+      const group = new THREE.Group();
+      const shadow = new THREE.Mesh(this.gShadowVan, this.mShadow);
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.scale.set(1.05, 1.15, 1);
+      shadow.position.y = 0.015;
+      group.add(shadow);
+
+      // Sky-blue NUML University Bus body (matching assets/bus.jpeg)
+      const mBusBlue = this._track(new THREE.MeshStandardMaterial({ color: 0x5caee0, roughness: 0.5, metalness: 0.12 }));
+      const mBusStripe = this._track(new THREE.MeshStandardMaterial({ color: 0x1e4c7a, roughness: 0.55 }));
+      const mBusSign = this._track(
+        new THREE.MeshBasicMaterial({ map: this._createStripeTexture('#0f172a', '#0f172a', 'NUML') })
+      );
+
+      const body = new THREE.Mesh(this._track(new THREE.BoxGeometry(2.12, 2.15, 4.7)), mBusBlue);
+      body.position.set(0, 1.45, 0);
+      group.add(body);
+
+      // Dark blue side stripes
+      const stripe = new THREE.Mesh(this._track(new THREE.BoxGeometry(2.15, 0.24, 4.72)), mBusStripe);
+      stripe.position.set(0, 1.15, 0);
+      group.add(stripe);
+
+      // Front windshield (+Z facing approaching player) & NUML destination sign
+      const ws = new THREE.Mesh(this._track(new THREE.BoxGeometry(1.88, 0.85, 0.08)), this.mGlass);
+      ws.position.set(0, 1.82, 2.36);
+      const signF = new THREE.Mesh(this._track(new THREE.PlaneGeometry(1.35, 0.34)), mBusSign);
+      signF.position.set(0, 2.36, 2.37);
+      const signB = new THREE.Mesh(this._track(new THREE.PlaneGeometry(1.35, 0.34)), mBusSign);
+      signB.position.set(0, 2.36, -2.37);
+      signB.rotation.y = Math.PI;
+      group.add(ws, signF, signB);
+
+      // Headlights
+      const lightL = new THREE.Mesh(this.gVanLight, this.mHeadlight);
+      lightL.position.set(-0.72, 0.78, 2.36);
+      const lightR = new THREE.Mesh(this.gVanLight, this.mHeadlight);
+      lightR.position.set(0.72, 0.78, 2.36);
+      group.add(lightL, lightR);
+
+      // 4 Wheels
+      const wheelCoords = [
+        [-1.02, 0.38, 1.45],
+        [1.02, 0.38, 1.45],
+        [-1.02, 0.38, -1.45],
+        [1.02, 0.38, -1.45]
+      ];
+      for (let i = 0; i < wheelCoords.length; i++) {
+        const w = new THREE.Mesh(this.gVanWheel, this.mTire);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(wheelCoords[i][0], wheelCoords[i][1], wheelCoords[i][2]);
+        group.add(w);
+      }
+
+      return {
+        type: 'bus',
+        mesh: group,
+        halfW: 1.02,
+        halfD: 2.35,
+        minY: 0,
+        maxY: 2.85,
+        lane: 1,
+        z: 0,
+        hit: false,
+        cleared: false
+      };
+    }
+
     _buildPools() {
+      for (let i = 0; i < 4; i++) {
+        const bus = this._createBusMesh();
+        bus.mesh.visible = false;
+        this.scene.add(bus.mesh);
+        this.pools.bus.push(bus);
+      }
       for (let i = 0; i < 6; i++) {
         const b = this._createBarrierMesh();
         b.mesh.visible = false;
@@ -514,6 +590,7 @@
       if (type === 'barrier') item = this._createBarrierMesh();
       else if (type === 'low') item = this._createLowMesh();
       else if (type === 'overhead') item = this._createOverheadMesh();
+      else if (type === 'bus') item = this._createBusMesh();
       else item = this._createStationaryMesh(Math.floor(Math.random() * 3));
       this.scene.add(item.mesh);
       return item;
@@ -566,7 +643,8 @@
         const freeLane = Math.floor(Math.random() * 3);
         for (let lane = 0; lane < 3; lane++) {
           if (lane !== freeLane) {
-            spawned.push(this._placeObstacle('stationary', lane, 0));
+            const stType = Math.random() < 0.35 ? 'bus' : 'stationary';
+            spawned.push(this._placeObstacle(stType, lane, 0));
             blockedLanes[lane] = true;
           }
         }

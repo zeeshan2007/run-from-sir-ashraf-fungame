@@ -706,6 +706,16 @@
 
     // Character-specific 3D hair & facial details
     if (characterId === 'sir_ashraf') {
+      // 3D Cream Pakol Cap (from sir-ashraf_new.jpeg)
+      const mPakol = mat(0xe6decb, 0.85);
+      const mPakolRim = mat(0xd5ccb6, 0.88);
+      const pakolTop = new THREE.Mesh(track(new THREE.CylinderGeometry(0.225, 0.21, 0.095, 18)), mPakol);
+      pakolTop.position.set(0, 0.44, -0.01);
+      const pakolRim = new THREE.Mesh(track(new THREE.TorusGeometry(0.205, 0.036, 10, 20)), mPakolRim);
+      pakolRim.rotation.x = Math.PI / 2;
+      pakolRim.position.set(0, 0.395, -0.008);
+      headGroup.add(pakolTop, pakolRim);
+
       // 3D Wire-rimmed glasses
       const mFrame = mat(0x27272a, 0.3, 0.7);
       const lensGeo = track(new THREE.TorusGeometry(0.044, 0.006, 8, 16));
